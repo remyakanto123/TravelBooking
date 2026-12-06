@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travelgo-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: travelgo-db
+  template:
+    metadata:
+      labels:
+        app: travelgo-db
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "rootpassword"
+        - name: MYSQL_DATABASE
+          value: "travelgo"
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: mysql-storage
+        hostPath:
+          path: /mnt/data/mysql
+          type: DirectoryOrCreate  
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: travelgo-db-service
+spec:
+  type: ClusterIP
+  selector:
+    app: travelgo-db
+  ports:
+  - port: 3306
+    targetPort: 3306
