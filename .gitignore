@@ -1,5 +1,3 @@
 .env
 node_modules/
 mysql-data/
-.env
-node_modules
