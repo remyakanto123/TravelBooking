@@ -47,16 +47,19 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            steps {
-                sh '''
-                    docker compose up -d --wait
-                    docker compose up -d --force-recreate --no-deps frontend
-                '''
+	stage('Deploy') {
+    	    steps {
+                withCredentials([
+                    string(credentialsId: 'db-name', variable: 'DB_NAME'),
+                    string(credentialsId: 'session-secret', variable: 'SESSION_SECRET')
+                ]) {
+                   sh 'docker compose up -d --wait'
+                   sh 'docker compose up -d --force-recreate --no-deps frontend'
+                }
             }
-        }
-
-        stage('Verify') {
+       }
+        
+       stage('Verify') {
             steps {
                 sh 'curl -fsS --retry 12 --retry-delay 5 --retry-all-errors http://localhost/ > /dev/null'
                 sh 'docker compose ps'
