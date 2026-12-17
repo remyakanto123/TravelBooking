@@ -51,7 +51,7 @@ pipeline {
             steps {
                 sh '''
                     docker compose up -d --wait
-                    docker compose up -d --force-recreate --no-deps nginx
+                    docker compose up -d --force-recreate --no-deps frontend
                 '''
             }
         }
